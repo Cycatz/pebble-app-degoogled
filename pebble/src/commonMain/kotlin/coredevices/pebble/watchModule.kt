@@ -38,6 +38,7 @@ import coredevices.pebble.services.AppstoreSourceInitializer
 import coredevices.pebble.services.EngDashOta
 import coredevices.pebble.services.HybridTranscription
 import coredevices.pebble.services.LanguagePackRepository
+import com.anopticlabs.gravel.battery.BatteryHistoryRecorder
 import coredevices.pebble.services.AnalyticsHeartbeatQueue
 import coredevices.pebble.services.AnalyticsIngest
 import coredevices.pebble.services.ContactDeveloperApi
@@ -148,6 +149,7 @@ val watchModule = module {
         RealBatteryChargedNotifier(get()) { postWatchFullyChargedNotification(appContext, it) }
     }
     factory<Clock> { Clock.System }
+    singleOf(::BatteryHistoryRecorder)
     singleOf(::RealPebbleAccount) bind PebbleAccount::class
     single { FirestoreLockerDao { get() } }
     single { FirestoreKnownWatchesDao { get() } }

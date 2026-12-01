@@ -1,5 +1,8 @@
 package coredevices.pebble
 
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.delay
+import com.anopticlabs.gravel.battery.BatteryHistoryRecorder
 import co.touchlab.kermit.Logger
 import com.russhwolf.settings.Settings
 import coredevices.analytics.CoreAnalytics
@@ -57,6 +60,7 @@ class PebbleAppDelegate(
     private val pebbleWebServices: PebbleWebServices,
     private val batteryChargedNotifier: BatteryChargedNotifier,
     private val weatherFetcher: WeatherFetcher,
+    private val batteryHistory: BatteryHistoryRecorder,
 ) {
     private val logger = Logger.withTag("PebbleAppDelegate")
 
@@ -103,6 +107,16 @@ class PebbleAppDelegate(
                     analytics.logEvent(it.name, it.parameters)
                 }
             }
+            // Fork: the watch only reports its battery when the level changes, so sample the
+            // connected watches regularly too; a gap in the history then means it was away.
+            GlobalScope.launch {
+                while (true) {
+                    delay(30.minutes)
+                    libPebble.watches.value.filterIsInstance<CommonConnectedDevice>().forEach {
+                        batteryHistory.onBatteryLevel(it.serial, it.batteryLevel)
+                    }
+                }
+            }
             GlobalScope.launch {
                 libPebble.watches.collect { watches ->
                     watches.forEach { watch ->
@@ -127,6 +141,7 @@ class PebbleAppDelegate(
                                 watch.name,
                                 watch.batteryLevel,
                             )
+                            batteryHistory.onBatteryLevel(watch.serial, watch.batteryLevel)
                         }
                     }
                     watches.groupBy { it.watchType() }.forEach { (watchType, watches) ->
