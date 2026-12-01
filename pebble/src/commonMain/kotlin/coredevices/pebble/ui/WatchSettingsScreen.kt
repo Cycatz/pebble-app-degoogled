@@ -2125,6 +2125,20 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     action = { showSpokenLanguageDialog = true },
                 ),
                 basicSettingsToggleItem(
+                    title = "Traditional Chinese",
+                    description = "Write Chinese dictation in Traditional characters, keeping your words",
+                    keywords = "chinese traditional simplified hant hans zh",
+                    topLevelType = TopLevelType.Phone,
+                    section = Section.Speech,
+                    checked = coreConfig.sttConfig.convertToTraditionalChinese,
+                    onCheckChanged = {
+                        coreConfigHolder.update(
+                            coreConfig.copy(sttConfig = coreConfig.sttConfig.copy(convertToTraditionalChinese = it)),
+                        )
+                    },
+                    show = { coreConfig.sttConfig.spokenLanguage in setOf(null, "zh") },
+                ),
+                basicSettingsToggleItem(
                     title = "Ignore other Pebble apps",
                     description = "Allow connection even when there are other Pebble apps installed on this phone. Warning: this will likely make the connection unreliable if you are using BLE! We don't recommend enabling this",
                     topLevelType = TopLevelType.Phone,

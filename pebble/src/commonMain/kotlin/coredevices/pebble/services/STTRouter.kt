@@ -8,6 +8,7 @@ import coredevices.util.CoreConfigFlow
 import coredevices.util.models.CactusSTTMode
 import coredevices.util.transcription.WhisperTranscriptionService
 import coredevices.util.transcription.TranscriptionException
+import coredevices.util.transcription.toTraditionalChinese
 import io.ktor.utils.io.CancellationException
 import io.rebble.libpebblecommon.voice.TranscriptionProvider
 import io.rebble.libpebblecommon.voice.TranscriptionResult
@@ -53,6 +54,21 @@ class STTRouter(
 
     @OptIn(ExperimentalUnsignedTypes::class)
     override suspend fun transcribe(
+        encoderInfo: VoiceEncoderInfo,
+        audioFrames: Flow<UByteArray>,
+        isNotificationReply: Boolean
+    ): TranscriptionResult {
+        val result = route(encoderInfo, audioFrames, isNotificationReply)
+        if (!coreConfigFlow.value.sttConfig.convertToTraditionalChinese ||
+            result !is TranscriptionResult.Success
+        ) {
+            return result
+        }
+        return result.copy(words = result.words.map { it.copy(word = toTraditionalChinese(it.word)) })
+    }
+
+    @OptIn(ExperimentalUnsignedTypes::class)
+    private suspend fun route(
         encoderInfo: VoiceEncoderInfo,
         audioFrames: Flow<UByteArray>,
         isNotificationReply: Boolean

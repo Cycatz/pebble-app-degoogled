@@ -205,6 +205,8 @@ data class STTConfig(
     val serverOnMobileData: Boolean = false,
     /** Gravel: "Flaky Network Mode"; see HybridTranscriptionService.keepsDictationOnPhone. */
     val flakyNetworkMode: Boolean = false,
+    /** Fork: rewrite Simplified Chinese in dictation as Traditional before it reaches the watch. */
+    val convertToTraditionalChinese: Boolean = true,
 ) {
     /**
      * The server URL names the user's own infrastructure, and the config
@@ -216,5 +218,6 @@ data class STTConfig(
             "debugSingleThread=$debugSingleThread, debugCaptureDump=$debugCaptureDump, " +
             "debugSubstituteAudio=$debugSubstituteAudio, debugSlowDecode=$debugSlowDecode, " +
             "serverUrl=${if (serverUrl != null) "[set]" else "null"}, serverModel=$serverModel, " +
-            "serverOnMobileData=$serverOnMobileData, flakyNetworkMode=$flakyNetworkMode)"
+            "serverOnMobileData=$serverOnMobileData, flakyNetworkMode=$flakyNetworkMode, " +
+            "convertToTraditionalChinese=$convertToTraditionalChinese)"
 }
