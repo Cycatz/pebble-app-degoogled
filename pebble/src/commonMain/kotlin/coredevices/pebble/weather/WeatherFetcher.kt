@@ -210,6 +210,7 @@ class WeatherFetcher(
             },
             townNear = { latitude, longitude -> places.table().currentLocationTown(latitude, longitude) },
             isTown = { latitude, longitude -> places.table().hasTownAt(latitude, longitude) },
+            precise = coreConfigFlow.value.preciseCurrentLocation,
         )
         if (updatedRecord != currentLocationRecord) weatherLocationDao.upsert(updatedRecord)
         return locations.map {

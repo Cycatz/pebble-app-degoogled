@@ -1845,6 +1845,18 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                     show = { coreConfig.weatherOn }
                 ),
+                basicSettingsToggleItem(
+                    title = "Precise Current Location",
+                    description = "Send your exact position to the weather service instead of the nearest town",
+                    topLevelType = TopLevelType.Phone,
+                    section = Section.Weather,
+                    checked = coreConfig.preciseCurrentLocation,
+                    onCheckChanged = {
+                        coreConfigHolder.update(coreConfig.copy(preciseCurrentLocation = it))
+                        GlobalScope.launch { weatherFetcher.fetchWeather(this) }
+                    },
+                    show = { coreConfig.weatherOn }
+                ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
                     title = "Locations",
                     description = "Configure weather locations",

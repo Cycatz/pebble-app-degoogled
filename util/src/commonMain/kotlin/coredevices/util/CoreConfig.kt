@@ -99,6 +99,8 @@ data class CoreConfig(
     val disableCompanionDeviceManager: Boolean = false,
     val weatherPinsV2: Boolean = true,
     val fetchWeather: Boolean = true,
+    /** Fork: send Current Location's exact GPS fix to the weather service instead of a nearby town. */
+    val preciseCurrentLocation: Boolean = false,
     val disableFirmwareUpdateNotifications: Boolean = false,
     val enableIndex: Boolean = false,
     val indexPermissionsConfirmed: Boolean = false,

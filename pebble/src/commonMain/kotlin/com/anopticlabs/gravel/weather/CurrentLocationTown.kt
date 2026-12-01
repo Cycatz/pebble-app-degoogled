@@ -39,10 +39,12 @@ suspend fun currentLocationAsTown(
     position: suspend () -> GeolocationPositionResult,
     townNear: suspend (latitude: Double, longitude: Double) -> Town?,
     isTown: suspend (latitude: Double, longitude: Double) -> Boolean,
+    precise: Boolean = false,
 ): WeatherLocationEntity {
     val forgotten = forgottenCurrentLocation(record)
     if (!allowed) return forgotten
     val fix = position()
+    if (precise) return preciseCurrentLocation(record, fix, townNear)
     val town = try {
         when (fix) {
             is GeolocationPositionResult.Success -> townNear(fix.latitude, fix.longitude)
@@ -59,4 +61,26 @@ suspend fun currentLocationAsTown(
         null
     } ?: return forgotten
     return record.copy(latitude = town.latitude, longitude = town.longitude, name = town.name)
+}
+
+/**
+ * Fork: the Current Location row with the phone's exact position, named after the nearest town
+ * for display. Without a fresh fix, the last stored position is kept as it is.
+ */
+private suspend fun preciseCurrentLocation(
+    record: WeatherLocationEntity,
+    fix: GeolocationPositionResult,
+    townNear: suspend (latitude: Double, longitude: Double) -> Town?,
+): WeatherLocationEntity = when (fix) {
+    is GeolocationPositionResult.Success -> {
+        val name = try {
+            townNear(fix.latitude, fix.longitude)?.name
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        record.copy(latitude = fix.latitude, longitude = fix.longitude, name = name ?: CURRENT_LOCATION_NAME)
+    }
+    is GeolocationPositionResult.Error -> record
 }
