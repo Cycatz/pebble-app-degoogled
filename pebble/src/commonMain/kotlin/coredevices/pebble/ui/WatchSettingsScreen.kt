@@ -584,6 +584,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
         WeatherConsentDialog(
             title = "Share your location for weather?",
             interval = coreConfig.weatherSyncInterval,
+            precise = coreConfig.preciseCurrentLocation,
             confirmLabel = "Share and turn on",
             dismissLabel = "Cancel",
             onConfirm = {

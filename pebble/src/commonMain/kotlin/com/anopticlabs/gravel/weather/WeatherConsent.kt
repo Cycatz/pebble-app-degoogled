@@ -40,7 +40,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
 /** What turning weather on sends, for the one-time offer, setup and the Settings switch. */
-fun weatherConsentText(interval: Duration): String {
+fun weatherConsentText(interval: Duration, precise: Boolean = false): String {
     val often = when {
         interval == 1.hours -> "about once an hour"
         interval.inWholeMinutes % 60 == 0L -> "about every ${interval.inWholeHours} hours"
@@ -50,11 +50,20 @@ fun weatherConsentText(interval: Duration): String {
         "for each place in your weather list, $often, and at times such as when you open Gravel " +
         "before the first forecast has arrived, tap Refresh, or change a weather, units or sunrise " +
         "setting. Each request carries the place's position, your language and region setting " +
-        "(for example en-US) and your units. For Current Location it sends a town's position, " +
-        "never your phone's: the largest listed town within 10 km of your phone, with sizes " +
-        "rounded to the thousand, or the nearest one if none is that close. Like any internet " +
-        "request, it also shows the server your IP address."
+        "(for example en-US) and your units. " + currentLocationSentence(precise) + " Like any " +
+        "internet request, it also shows the server your IP address."
 }
+
+private fun currentLocationSentence(precise: Boolean): String =
+    if (precise) {
+        // Fork: Precise Current Location is on.
+        "For Current Location it sends your phone's exact position, because Precise Current " +
+            "Location is on."
+    } else {
+        "For Current Location it sends a town's position, never your phone's: the largest listed " +
+            "town within 10 km of your phone, with sizes rounded to the thousand, or the nearest one " +
+            "if none is that close."
+    }
 
 const val WEATHER_SHARE_LABEL = "Share your weather locations with Core Devices (Current Location as a nearby town)"
 
@@ -163,10 +172,11 @@ fun WeatherConsentDialog(
     dismissLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    precise: Boolean = false,
 ) {
     WeatherDialog(
         title = title,
-        text = weatherConsentText(interval),
+        text = weatherConsentText(interval, precise),
         extra = {},
         confirmLabel = confirmLabel,
         confirmEnabled = true,

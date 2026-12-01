@@ -62,6 +62,26 @@ class WeatherAgreementTest {
     private val noFix: suspend () -> GeolocationPositionResult = { GeolocationPositionResult.Error("no fix") }
 
     @Test
+    fun preciseSendsThePhonesPositionNamedAfterTheTown() = runBlocking {
+        val row = currentLocationAsTown(current, true, { phone }, { _, _ -> vienna }, { _, _ -> false }, precise = true)
+        assertEquals(Triple(48.2123, 16.3901, "Vienna"), Triple(row.latitude, row.longitude, row.name))
+    }
+
+    @Test
+    fun preciseWithNoFixKeepsTheLastPosition() = runBlocking {
+        val stored = current.copy(latitude = 48.2123, longitude = 16.3901, name = "Vienna")
+        val row = currentLocationAsTown(stored, true, noFix, { _, _ -> vienna }, { _, _ -> false }, precise = true)
+        assertEquals(stored, row)
+    }
+
+    @Test
+    fun preciseStillForgetsWithoutLocationAccess() = runBlocking {
+        val stored = current.copy(latitude = 48.2123, longitude = 16.3901, name = "Vienna")
+        val row = currentLocationAsTown(stored, false, { phone }, { _, _ -> vienna }, { _, _ -> false }, precise = true)
+        assertEquals(Triple(null, null, "Current Location"), Triple(row.latitude, row.longitude, row.name))
+    }
+
+    @Test
     fun withNoFixAnOlderBuildsPositionIsSentAsATown() = runBlocking {
         // An exact position stored by a build from before this one is never sent as it is.
         val stored = current.copy(latitude = 48.2123, longitude = 16.3901)
@@ -141,6 +161,13 @@ class WeatherAgreementTest {
     @Test
     fun theTextNamesTheTownRadiusInUse() {
         assertTrue("within ${CURRENT_LOCATION_RADIUS_KM.toInt()} km of your phone" in weatherConsentText(1.hours))
+    }
+
+    @Test
+    fun theTextSaysTheExactPositionIsSentWhenPreciseIsOn() {
+        val text = weatherConsentText(1.hours, precise = true)
+        assertTrue("your phone's exact position" in text)
+        assertFalse("never your phone's" in text)
     }
 
     // fetchWeather end to end
