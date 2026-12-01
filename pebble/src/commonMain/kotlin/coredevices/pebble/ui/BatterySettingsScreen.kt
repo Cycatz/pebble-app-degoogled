@@ -90,45 +90,45 @@ fun BatterySettingsScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                     "Come back after a few hours to see it here.",
                 style = MaterialTheme.typography.bodyMedium,
             )
-            return@Column
-        }
-        val nowMs = Clock.System.now().toEpochMilliseconds()
-        val latest = readings.last()
+        } else {
+            val nowMs = Clock.System.now().toEpochMilliseconds()
+            val latest = readings.last()
 
-        Text("${stats.level}%", style = MaterialTheme.typography.displayMedium)
-        Text(statusLine(stats.charging, stats.level, stats.hoursLeft), style = MaterialTheme.typography.titleMedium)
-        if (connected == null) {
-            Text(
-                "Watch not connected. Last seen ${ago(nowMs - latest.timestamp)}.",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        stats.drainPerDay?.let {
-            Text("Drain: about ${formatOne(it)}% per day", style = MaterialTheme.typography.bodyLarge)
-        }
-        stats.lastCharged?.let {
-            Text("Last charged ${ago(nowMs - it)}", style = MaterialTheme.typography.bodyLarge)
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BatteryRange.entries.forEach { option ->
-                FilterChip(
-                    selected = range == option,
-                    onClick = { range = option },
-                    label = { Text(option.label) },
+            Text("${stats.level}%", style = MaterialTheme.typography.displayMedium)
+            Text(statusLine(stats.charging, stats.level, stats.hoursLeft), style = MaterialTheme.typography.titleMedium)
+            if (connected == null) {
+                Text(
+                    "Watch not connected. Last seen ${ago(nowMs - latest.timestamp)}.",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            stats.drainPerDay?.let {
+                Text("Drain: about ${formatOne(it)}% per day", style = MaterialTheme.typography.bodyLarge)
+            }
+            stats.lastCharged?.let {
+                Text("Last charged ${ago(nowMs - it)}", style = MaterialTheme.typography.bodyLarge)
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BatteryRange.entries.forEach { option ->
+                    FilterChip(
+                        selected = range == option,
+                        onClick = { range = option },
+                        label = { Text(option.label) },
+                    )
+                }
+            }
+            BatteryChart(
+                readings = readings.filter { it.timestamp >= nowMs - range.millis },
+                from = nowMs - range.millis,
+                to = nowMs,
+            )
+            Text(
+                "Recorded on this phone while your watch is connected. Gaps are times it was away. " +
+                    "Nothing is uploaded.",
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
-        BatteryChart(
-            readings = readings.filter { it.timestamp >= nowMs - range.millis },
-            from = nowMs - range.millis,
-            to = nowMs,
-        )
-        Text(
-            "Recorded on this phone while your watch is connected. Gaps are times it was away. " +
-                "Nothing is uploaded.",
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 }
 
